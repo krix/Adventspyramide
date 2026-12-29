@@ -13,3 +13,4 @@ tools/*
 !tools/shot.mjs
 !tools/test-kerzen.mjs
 blank.html
+!tools/publish.sh

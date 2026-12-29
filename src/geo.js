@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LITE, seg } from './detail.js';
 import { mergeVertices, mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 export { mergeGeometries, mergeVertices };
 export const V2 = (x, y) => new THREE.Vector2(x, y), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -14,14 +15,14 @@ export function boxUV(g, size, grain = 0, off = [0, 0]) {
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.deleteAttribute('uv1'); return g;
 }
 export const crease = (g, deg = 35) => toCreasedNormals(g, deg * Math.PI / 180);
-export function extrude(pts, depth, bevel = .03, seg = 2, curveSegments = 16) {
+export function extrude(pts, depth, bevel = .03, bseg = 2, curveSegments = 16) {
   const s = pts instanceof THREE.Shape ? pts : new THREE.Shape(pts);
-  const g = new THREE.ExtrudeGeometry(s, { depth: depth - 2 * bevel, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: seg, curveSegments });
+  const g = new THREE.ExtrudeGeometry(s, { depth: depth - 2 * bevel, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: LITE ? 1 : bseg, curveSegments });
   g.translate(0, 0, -(depth - 2 * bevel) / 2); return g;
 }
-export function lathe(pts, seg = 96) { return new THREE.LatheGeometry(pts.map(p => V2(p[0], p[1])), seg); }
+export function lathe(pts, n = 96) { return new THREE.LatheGeometry(pts.map(p => V2(p[0], p[1])), seg(n)); }
 // Band entlang 2D-Pfad (r,y) mit Breite w (z), Dicke t und Querwölbung
-export function ribbon(path, w, t, cup = 0, cross = 6) {
+export function ribbon(path, w, t, cup = 0, cross = 6) { if (LITE) cross = 3;
   const n = path.length, pos = [], uv = [], idx = []; const rows = cross + 1; let L = 0; const len = [0]; for (let i = 1; i < n; i++) len.push(L += path[i].distanceTo(path[i - 1]));
   for (let side = 0; side < 2; side++) for (let i = 0; i < n; i++) {
     const a = path[Math.max(0, i - 1)], b = path[Math.min(n - 1, i + 1)], T = b.clone().sub(a).normalize(), N = V2(-T.y, T.x);

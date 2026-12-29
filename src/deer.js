@@ -1,5 +1,6 @@
 // Rehe als Volumen "geschnitzt": gesägtes Profil (aus IMG_1967/1968 abgenommen) minus Fasen, Beinschlitz und Messerschnitte.
 import * as THREE from 'three';
+import { LITE } from './detail.js';
 import { rng } from './textures.js';
 const G = { // äsend
   body: [[2.57, 2.16], [2.43, 2.36], [2.27, 2.61], [2.18, 2.84], [1.92, 3.03], [1.66, 3.22], [1.31, 3.37], [.97, 3.42], [.57, 3.38], [.22, 3.27], [-.1, 3.11], [-.24, 2.97], [-.31, 2.82], [-.13, 2.31], [.0, 2.1], [.23, 1.86], [-.34, 1.62], [-.35, 1.05], [-.38, .38], [-.36, 0], [0, 0], [.06, .93], [.41, 1.3], [.70, 1.76], [.92, 1.9], [1.16, 1.71], [1.47, 1.81], [1.54, 1.61], [1.71, 1.2], [1.92, .61], [2.16, 0], [2.42, 0], [2.25, .84], [2.22, 1.33], [2.42, 1.07], [2.61, .85], [2.79, .66], [2.93, .55], [3.11, .52], [3.19, .6], [3.18, 1.05], [3.18, 1.45], [3.13, 1.75], [3.02, 2.1], [2.8, 2.2]],
@@ -27,7 +28,7 @@ export function carveDeer(grazing, seed) {
   const planes = (x, y, z, f) => { const a = Math.abs(z), w = z < 0 ? .03 : 0; const f0 = f; for (const p of pl) { const rx = x - p[0], ry = y - p[1]; const rr = Math.hypot(rx, ry); if (rr > 1.1) continue; f = Math.max(f, Math.min(rx * p[3] + ry * p[4] + (a - p[2] - w) * p[5], f0 + .085 * (1 - ss(rr, .55, 1.1)))); } return f; };
   const field = (x, y, z) => { let f = planes(x, y, z, base(x, y, z)); const q0 = ear(x, y, z); if (f > .2) return Math.min(f, q0); for (const c of cuts) { const ex = x - c[4], ey = y - c[5], ez = z - c[6]; if (ex * ex + ey * ey + ez * ez > c[7]) continue; const dx = x - c[0], dy = y - c[1], dz = z - c[2], q = dx * dx + dy * dy + dz * dz; if (q < c[3] * c[3]) f = Math.max(f, c[3] - Math.sqrt(q)); } return Math.min(f, q0); };
   // Surface Nets
-  const h = .036, x0 = -.5, y0 = -.02, z0 = -.62, nx = Math.ceil(3.85 / h), ny = Math.ceil((grazing ? 3.6 : 5.35) / h), nz = Math.ceil(1.24 / h), F = new Float32Array((nx + 1) * (ny + 1) * (nz + 1)), id = (i, j, k) => (k * (ny + 1) + j) * (nx + 1) + i;
+  const h = LITE ? .062 : .036, x0 = -.5, y0 = -.02, z0 = -.62, nx = Math.ceil(3.85 / h), ny = Math.ceil((grazing ? 3.6 : 5.35) / h), nz = Math.ceil(1.24 / h), F = new Float32Array((nx + 1) * (ny + 1) * (nz + 1)), id = (i, j, k) => (k * (ny + 1) + j) * (nx + 1) + i;
   for (let k = 0; k <= nz; k++) for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) F[id(i, j, k)] = Math.max(field(x0 + i * h, y0 + j * h, z0 + k * h), -(y0 + j * h));
   const V = new Int32Array(F.length).fill(-1), pos = [], idx = [];
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { let sx = 0, sy = 0, sz = 0, n = 0; const v = (a, b, c) => F[id(i + a, j + b, k + c)]; const E = (a, b, c, d, e, f) => { const p = v(a, b, c), q = v(d, e, f); if ((p < 0) !== (q < 0)) { const t = p / (p - q); sx += a + (d - a) * t; sy += b + (e - b) * t; sz += c + (f - c) * t; n++; } };
