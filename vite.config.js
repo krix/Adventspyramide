@@ -1,0 +1,2 @@
+export default { base: './', build: { target: 'esnext', outDir: 'dist' }, server: { port: 5199, strictPort: true, watch: { ignored: ['**/work/**', '**/versionen/**', '**/ergebnis/**', '**/tools/**', '**/ref/**', '**/shots/**', '**/.venv/**'] } },
+  optimizeDeps: { include: ['three', 'three/webgpu', 'three/addons/utils/BufferGeometryUtils.js', 'three-gpu-pathtracer/webgpu', 'three-gpu-pathtracer'] } };

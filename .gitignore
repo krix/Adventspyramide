@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.venv/
+work/
+shots/
+versionen/
+ref/
+ergebnis/
+/Adventspyramide.html
+*.log
+tools/*
+!tools/single.mjs
+!tools/shot.mjs
+!tools/test-kerzen.mjs
+blank.html

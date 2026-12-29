@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core'; const u = process.argv[2] || 'http://localhost:5199/';
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-webgpu'] }); const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+p.on('console', m => { if (['error', 'warning'].includes(m.type())) console.log('[c]', m.text().slice(0, 300)); }); p.on('pageerror', e => console.log('PAGEERR', e.message));
+await p.goto(u); await p.waitForFunction(() => window.READY || window.ERR, null, { timeout: 40000 }).catch(() => console.log('TIMEOUT')); await p.waitForTimeout(1500);
+const rot = () => p.evaluate(() => V.rotor.rotation.y); const a = await rot(); await p.waitForTimeout(1000); console.log('Drehung', a, await rot()); await p.screenshot({ path: 'k1.png' });
+const at = await p.evaluate(() => { const c = V.S.pyramid.userData.cups[0]; const v = c.getWorldPosition(V.cam.position.clone()); v.y += 2.7; v.project(V.cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; });
+await p.mouse.click(...at); await p.waitForTimeout(3000); console.log('einzeln', await p.evaluate(() => [V.candles.lit, document.querySelector('#candles').textContent])); await p.screenshot({ path: 'k2.png' });
+await p.click('#candles'); await p.waitForTimeout(3000); await p.screenshot({ path: 'k3.png' }); const fps = await p.evaluate(() => new Promise(r => { let n = 0, t = performance.now(); const f = () => { if (++n == 60) r(60000 / (performance.now() - t)); else requestAnimationFrame(f); }; f(); })); console.log('alle', await p.evaluate(() => V.candles.lit), 'fps', fps.toFixed(0));
+await p.click('#photo'); await p.waitForTimeout(14000); await p.screenshot({ path: 'k4.png' }); console.log(await p.evaluate(() => [window.ERR, V.samples, document.querySelector('#msg').textContent]));
+await p.click('#photo'); await p.click('#candles'); await p.waitForTimeout(2500); console.log('aus', await p.evaluate(() => V.candles.lit)); await p.setViewportSize({ width: 390, height: 800 }); await p.click('#candles'); await p.waitForTimeout(2500); await p.screenshot({ path: 'k5.png' }); await b.close();
