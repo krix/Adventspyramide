@@ -14,3 +14,4 @@ tools/*
 !tools/test-kerzen.mjs
 blank.html
 !tools/publish.sh
+!tools/test-vergleich.mjs
